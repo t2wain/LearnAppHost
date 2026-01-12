@@ -1,9 +1,15 @@
 ﻿using CommonAppHostLib;
+using Microsoft.AspNetCore.HttpLogging;
 
 namespace WebApp
 {
     public static class WebAppSetup
     {
+        /// <summary>
+        /// Using minimal hosting components
+        /// WebApplicationBuilder and WebApplication
+        /// </summary>
+        /// <param name="args"></param>
         public static void RunWebApp(string[] args)
         {
             // Configure DI, Logging, configuration, web host
@@ -18,6 +24,7 @@ namespace WebApp
             IApplicationBuilder app2 = app;
             IEndpointRouteBuilder app3 = app;
 
+            // Setup aps.net core middlewares for various web frameworks
             CommonSetup.SetupAppBuilder(app);
             SetupEndPoints(app);
 
@@ -69,16 +76,26 @@ namespace WebApp
             // Environment
             IWebHostEnvironment env = builder.Environment;
 
-            // Logging
-            ILoggingBuilder logging = builder.Logging;
-            CommonSetup.SetupLogging(logging);
-
             // Services
             IServiceCollection services = builder.Services;
             CommonSetup.SetupServiceCollection(services);
 
             // Build at any time to get new instance
             //IServiceProvider provider = services.BuildServiceProvider();
+
+            // Logging
+            ILoggingBuilder logging = builder.Logging;
+            CommonSetup.SetupLogging(logging);
+
+            if (env.IsDevelopment())
+            {
+                // assembly : Microsoft.AspNetCore.HttpLogging
+                // class : Microsoft.Extensions.DependencyInjection.HttpLoggingServicesExtensions
+                services.AddHttpLogging((HttpLoggingOptions options) =>
+                {
+                    options.LoggingFields = HttpLoggingFields.RequestProperties;
+                });
+            }
 
             // WebHost
             ConfigureWebHostBuilder webhost = builder.WebHost;
@@ -123,6 +140,11 @@ namespace WebApp
             ILogger logger = app.Logger;
 
             ICollection<string> urls = app.Urls;
+
+            if (env.IsDevelopment())
+            {
+                app.UseHttpLogging();
+            }
 
             return app;
         }

@@ -10,9 +10,20 @@ namespace CommonAppHostLib
     {
         public static void Environment(H1.IHostingEnvironment env)
         {
+            // env : DOTNET_APPLICATIONNAME
+            // env : ASPNETCORE_APPLICATIONNAME
+            // args : --applicationName
             Console.WriteLine($"Application Name: {env.ApplicationName}");
+
+            // env : DOTNET_DEVELOPMENT (development, production, staging)
+            // env : ASPNETCORE_DEVELOPMENT
+            // args : --environment
             Console.WriteLine($"Environment Name: {env.EnvironmentName}");
+
+            // --contentRoot
+            // ASPNETCORE_CONTENTROOT
             Console.WriteLine($"ContentRoot Path: {env.ContentRootPath}");
+
             Console.WriteLine($"WebRootPath: {env.WebRootPath}");
             Console.WriteLine($"IsDevelopment: {env.IsDevelopment()}");
             Console.WriteLine($"IsProduction: {env.IsProduction()}");

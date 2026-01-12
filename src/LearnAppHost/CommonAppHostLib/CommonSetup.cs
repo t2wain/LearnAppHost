@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using CommonAppHostLib.ConfigExample;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -55,6 +56,32 @@ namespace CommonAppHostLib
             return buider;
         }
 
+        public static void SetupOptionsConfig(IConfiguration config, IServiceCollection services)
+        {
+            // assembly : Microsoft.Extensions.Options.ConfigurationExtensions
+            // class : Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollectionExtensions
+
+            int mode = 0;
+            switch (mode) {
+                case 0:
+                    // Options pattern including binding and DI
+                    services.Configure<MyAppConfig>(config.GetSection("MyAppConfig"));
+                    break;
+                case 1:
+                    // Options pattern including binding and DI
+                    services.Configure<MyAppConfig>(options =>
+                    {
+                        options.AppName = "";
+                        options.AppType = "";
+                    });
+                    break;
+                case 2:
+                    var o1 = new MyAppConfig();
+                    config.GetSection("MyAppConfig").Bind(o1);
+                    break;
+            }
+        }
+
         public static ConfigurationManager SetupConfiguration()
         {
             var config = new ConfigurationManager();
@@ -93,6 +120,8 @@ namespace CommonAppHostLib
             // class : Microsoft.Extensions.Logging.TraceSourceFactoryExtensions
             builder = builder.AddTraceSource("");
 
+            builder = builder.AddFilter("Microsoft.AspNetCore.HttpLogging", LogLevel.Information);
+
             return builder;
         }
 
@@ -121,6 +150,7 @@ namespace CommonAppHostLib
 
         public static IServiceCollection SetupServiceCollection(IServiceCollection services)
         {
+            services.AddScoped<ExampleBO>();
             return services;
         }
 

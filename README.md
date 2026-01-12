@@ -1,6 +1,6 @@
 ﻿# Objective Summary
 
-The goal of this project is to document the usage of standard libaries to setup a "**host**" for an applications. An application can be a console app, a desktop app (WinForm, WPF), or a web app (MVC, Blazor).
+The goal of this project is to document the pattern of using standard libraries to setup a "**host**" for an applications. An application can be a console app, a desktop app (WinForm, WPF), or a web app (MVC, Blazor). These libraries are available for both .NET and .NET Framework runtimes and so the design pattern is mostly the same when developing applications in either runtime.
 
 # Application Host Configuration
 
@@ -56,7 +56,7 @@ host.Run();
 
 ## Assemblies
 
-These assemblies are availble for various .NET versions, .NET Standard, and .NET Framework.
+These assemblies are available for various .NET versions, .NET Standard, and .NET Framework.
 
 ### Builder and Host
 

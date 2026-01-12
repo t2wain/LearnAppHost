@@ -11,6 +11,12 @@ using System;
 
 namespace CommonAppHostLib
 {
+
+    /// <summary>
+    /// Using generic hosting components
+    /// Host, IHostBuilder, IWebHostBuilder, IWebHost
+    /// HostApplicationBuilder
+    /// </summary>
     public static class CommonHostSetup
     {
 
@@ -22,9 +28,12 @@ namespace CommonAppHostLib
             HostApplicationBuilderSettings settings = CreateHostSettings(args);
             HostApplicationBuilder builder = CreateHostAppBuilder1(settings);
 
+            // Configuration
             ConfigurationManager config = builder.Configuration;
             CommonSetup.SetupConfiguration(config);
+            CommonSetup.SetupOptionsConfig(config, builder.Services);
 
+            // Logging
             ILoggingBuilder logging = builder.Logging;
             CommonSetup.SetupLogging(logging);
             CommonSetup.SetupLoggingConfig(logging, config);
@@ -32,9 +41,11 @@ namespace CommonAppHostLib
             IHostEnvironment env = builder.Environment;
             CommonHostInfo.Environment(env);
 
+            // Services
             IServiceCollection services = builder.Services;
             CommonSetup.SetupServiceCollection(services);
 
+            // Host
             IHost host = builder.Build();
             IServiceProvider provider = host.Services;
 
@@ -181,6 +192,7 @@ namespace CommonAppHostLib
                     // assembly : Microsoft.AspNetCore.Hosting.Abstractions
                     // class : Microsoft.AspNetCore.Hosting.WebHostBuilderContext
                     WebHostBuilderContext context2 = context;
+                    Microsoft.AspNetCore.Hosting.IHostingEnvironment env = context.HostingEnvironment;
                 })
                 .Configure((IApplicationBuilder builder2) =>
                 {
