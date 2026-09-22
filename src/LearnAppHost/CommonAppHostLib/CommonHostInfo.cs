@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Collections.Generic;
 using H1 = Microsoft.AspNetCore.Hosting;
 using H2 = Microsoft.Extensions.Hosting;
 
@@ -41,6 +43,19 @@ namespace CommonAppHostLib
             Console.WriteLine($"IsProduction: {env.IsProduction()}");
             Console.WriteLine($"IsStaging: {env.IsStaging()}");
             Console.WriteLine($"IsEnvironment: {env.IsEnvironment("Custom")}");
+        }
+
+        public static void ReadContext(HostBuilderContext context)
+        {
+            IHostEnvironment env = context.HostingEnvironment;
+            IConfiguration config = context.Configuration;
+            IDictionary<object, object> props = context.Properties;
+        }
+
+        public static void ReadContext(WebHostBuilderContext context)
+        {
+            H1.IHostingEnvironment env = context.HostingEnvironment;
+            IConfiguration config = context.Configuration;
         }
     }
 }

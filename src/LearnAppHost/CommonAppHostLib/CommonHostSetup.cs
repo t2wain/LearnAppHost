@@ -27,6 +27,7 @@ namespace CommonAppHostLib
         {
             HostApplicationBuilderSettings settings = CreateHostSettings(args);
             HostApplicationBuilder builder = CreateHostAppBuilder1(settings);
+            IHostApplicationBuilder builder1 = builder;
 
             // Configuration
             ConfigurationManager config = builder.Configuration;
@@ -42,8 +43,14 @@ namespace CommonAppHostLib
             CommonHostInfo.Environment(env);
 
             // Services
-            IServiceCollection services = builder.Services;
-            CommonSetup.SetupServiceCollection(services);
+            int option = 0;
+            if (option == 1)
+                CommonSetup.SetupServiceCollection(builder);
+            else
+            {
+                IServiceCollection services = builder.Services;
+                CommonSetup.SetupServiceCollection(services);
+            }
 
             // Host
             IHost host = builder.Build();
@@ -149,24 +156,36 @@ namespace CommonAppHostLib
             // assembly : Microsoft.Extension.Hosting
             // class : Microsoft.Extension.Hosting.HostingHostBuilderExtensions
             var b = builder
+                .UseDefaultServiceProvider((HostBuilderContext context, ServiceProviderOptions configure) => 
+                {
+                    if (context.HostingEnvironment.IsDevelopment())
+                    {
+                        configure.ValidateScopes = true;
+                    }
+                    configure.ValidateOnBuild = true;
+
+                })
                 .ConfigureAppConfiguration((HostBuilderContext context, IConfigurationBuilder config) =>
                 {
                     CommonHostInfo.Environment(context.HostingEnvironment);
-                    CommonSetup.SetupConfiguration(config);
                 })
                 .ConfigureDefaults(args)
                 .ConfigureHostOptions((HostBuilderContext context, HostOptions options) =>
                 {
+                    IConfiguration config = context.Configuration;
                     ConfigureHostOptions(options);
                 })
                 .ConfigureLogging((HostBuilderContext context, ILoggingBuilder logging) =>
                 {
+                    IConfiguration config = context.Configuration;
                     CommonSetup.SetupLogging(logging);
                     CommonSetup.SetupLoggingConfig(logging, context.Configuration);
                 })
                 .ConfigureMetrics((HostBuilderContext context, IMetricsBuilder builder1) => { })
                 .ConfigureServices((HostBuilderContext context, IServiceCollection services) =>
                 {
+                    IConfiguration config = context.Configuration;
+                    CommonHostInfo.ReadContext(context);
                     CommonSetup.SetupServiceCollection(services);
                 });
 
@@ -193,6 +212,13 @@ namespace CommonAppHostLib
                     // class : Microsoft.AspNetCore.Hosting.WebHostBuilderContext
                     WebHostBuilderContext context2 = context;
                     Microsoft.AspNetCore.Hosting.IHostingEnvironment env = context.HostingEnvironment;
+                    CommonHostInfo.ReadContext(context);
+
+                    if (env.IsDevelopment())
+                    {
+                        configure.ValidateScopes = true;
+                    }
+                    configure.ValidateOnBuild = true;
                 })
                 .Configure((IApplicationBuilder builder2) =>
                 {

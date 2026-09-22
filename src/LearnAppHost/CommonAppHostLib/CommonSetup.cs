@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System;
 
 namespace CommonAppHostLib
@@ -13,14 +15,14 @@ namespace CommonAppHostLib
         #region IConfigurationBuilder
 
         // Get new instance of root configuration at any time
-        public static IConfiguration GetConfiguration()
+        public static IConfigurationRoot GetConfiguration()
         {
             var config = SetupConfiguration();
             return GetConfiguration(config);
         }
 
         // Get new instance of root configuration at any time
-        public static IConfiguration GetConfiguration(IConfigurationBuilder config) =>
+        public static IConfigurationRoot GetConfiguration(IConfigurationBuilder config) =>
             config.Build();
 
         public static IConfigurationBuilder SetupConfiguration(IConfigurationBuilder config)
@@ -141,7 +143,8 @@ namespace CommonAppHostLib
         {
             var services = new ServiceCollection();
             SetupServiceCollection(services);
-            return services.BuildServiceProvider();
+            IServiceProvider provider = services.BuildServiceProvider();
+            return provider;
         }
 
         // Get new instance of service provider at any time
@@ -150,17 +153,55 @@ namespace CommonAppHostLib
 
         public static IServiceCollection SetupServiceCollection(IServiceCollection services)
         {
+            // for setup app framework like MVC, Razor, WebApi, Blazor
+            // for setup authorization and authentication
+
             services.AddScoped<ExampleBO>();
             return services;
         }
 
+        public static IHostApplicationBuilder SetupServiceCollection(IHostApplicationBuilder builder)
+        {
+            var opt = new ServiceProviderOptions
+            {
+                ValidateOnBuild = true,
+                ValidateScopes = builder.Environment.IsDevelopment(),
+            };
+            var fact = new DefaultServiceProviderFactory(opt);
+            builder.ConfigureContainer(fact, (IServiceCollection services) =>
+            {
+                SetupServiceCollection(services);
+            });
+            return builder;
+        }
+
         #endregion
+
+        public static void RunSpecialLogicDuringHostBuilding(IHostApplicationBuilder builder)
+        {
+            // create new instance of root conguration
+            // to get configuration value during host building
+            IConfigurationRoot root = builder.Configuration.Build();
+            root = GetConfiguration();
+
+            // create a new provider to run special services 
+            // during host building
+            IServiceProvider provider = builder.Services.BuildServiceProvider();
+            provider = GetServiceProvider();
+
+            // get services to run special logic
+            IOptions<MyAppConfig> appcfg = provider.GetRequiredService<IOptions<MyAppConfig>>();
+            ExampleBO bo = provider.GetRequiredService<ExampleBO>();
+        }
 
         public static IApplicationBuilder SetupAppBuilder(IApplicationBuilder builder)
         {
             // assembly : Microsoft.AspNetCore.Http.Abstractions
             // class : Microsoft.AspNetCore.Builder.IApplicationBuilder
             IApplicationBuilder app2 = builder;
+
+            // for setup app framework like MVC, Razor, WebApi, Blazor
+            // for setup authorization and authentication
 
             // class : Microsoft.AspNetCore.Builder.MapExtensions
             // class : Microsoft.AspNetCore.Builder.MapWhenExtensions
